@@ -9,5 +9,36 @@
   "harness_revision": "3c7feca4c5b3db77c2eb837228d8c3240ce17095",
   "repository": "lean4human/L4H-20261209-140113-0653-WuLiLuoLaiCycleOverlapReliability",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let \\(G\\) be a finite connected multigraph with \\(n\\) vertices and \\(m\\) edge labels. Each edge fails independently with the same probability \\(q\\). Let \\(R_G(q)\\) be the probability that the surviving spanning subgraph is connected, and write \\(R_G(q)=(1-q)^{n-1}H_G(q)\\) with \\(H_i=[q^i]H_G(q)\\).\n\nTake any binary cycle basis \\((C_j)_{j\\in I}\\) and partition its index set into singletons and pairs of distinct indices. For a singleton whose cycle has length \\(c\\), use the factor \\(1+(c-1)q\\). For a pair whose cycles have lengths \\(a,b\\) and share \\(t\\) edge labels, use the factor\n\\[\n1+(a+b-t-2)q+\\left((a-1)(b-1)-\\binom{t}{2}\\right)q^2.\n\\]\nLet \\(P(q)\\) be the product of these factors and let \\(P_{\\mathrm{len}}(q)=\\prod_{j\\in I}(1+(|C_j|-1)q)\\). Does every such choice give\n\\[\nH_i\\le [q^i]P(q)\\le [q^i]P_{\\mathrm{len}}(q)\\qquad\\text{for every }i\\ge 0,\n\\]\nwith the exact degree-one improvement\n\\[\n[q]P_{\\mathrm{len}}(q)-[q]P(q)=\\sum_{\\{j,k\\}\\text{ a paired block}} |C_j\\cap C_k|?\n\\]\nIn particular, the degree-one bound is strictly smaller whenever at least one paired block shares an edge label.",
+          "title": "Cycle overlap in all-terminal reliability bounds (Wu–Li–Luo–Lai, §4)",
+          "value": "The bound uses the shared edges within each pair to sharpen the coefficient bound derived from cycle lengths. The total overlap of the chosen pairs gives the exact improvement in the degree-one bound."
+        },
+        "zh": {
+          "statement": "设 \\(G\\) 是有 \\(n\\) 个顶点、\\(m\\) 条带标签边的有限连通重图。各边以相同的概率 \\(q\\) 独立失效。设 \\(R_G(q)\\) 为保留原图全部顶点的幸存子图连通的概率，写作 \\(R_G(q)=(1-q)^{n-1}H_G(q)\\)，并记 \\(H_i=[q^i]H_G(q)\\)。\n\n取任意二元圈基 \\((C_j)_{j\\in I}\\)，把指标集划分为单元素块和由两个不同指标组成的块。长度为 \\(c\\) 的单圈对应因子 \\(1+(c-1)q\\)。长度分别为 \\(a,b\\) 且共有 \\(t\\) 个边标签的一对圈对应因子\n\\[\n1+(a+b-t-2)q+\\left((a-1)(b-1)-\\binom{t}{2}\\right)q^2.\n\\]\n记所有这些因子的乘积为 \\(P(q)\\)，令 \\(P_{\\mathrm{len}}(q)=\\prod_{j\\in I}(1+(|C_j|-1)q)\\)。对任意这样的选择，是否都有\n\\[\nH_i\\le [q^i]P(q)\\le [q^i]P_{\\mathrm{len}}(q)\\qquad\\text{对每个 }i\\ge 0,\n\\]\n且一次项上界的改进量恰为\n\\[\n[q]P_{\\mathrm{len}}(q)-[q]P(q)=\\sum_{\\{j,k\\}\\text{ 为配对块}} |C_j\\cap C_k|.\n\\]\n特别地，只要某个配对块的两个圈有公共边标签，一次项上界就严格降低。",
+          "title": "全端可靠性系数上界中的圈重叠（Wu–Li–Luo–Lai，第 4 节）",
+          "value": "该上界利用每对圈的公共边改进由圈长得到的系数上界。所选配对的边重叠量之和给出一次项上界的精确改进量。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Tingzeng Wu",
+          "Xueqing Li",
+          "Jianxuan Luo",
+          "Hong-Jian Lai"
+        ],
+        "locator": "arXiv:2611.12302v1, §4, first question (printed p. 16), in its explicit singleton and pair partition formulation.",
+        "path": "README.md",
+        "prior_credit": "Wu, Li, Luo, and Lai prove the length-only bound in Theorem 1.2. The TrureTuring contributors establish the paired-overlap refinement and its exact degree-one improvement in graph_reliability_overlap.",
+        "revision": "d31dc84ae93a06e4961e576a484d7110775ca42b",
+        "sha256": "e9ac6c8d06d15df9eda4fc3a8d982834f942331c0716888c4d340de0815cf92f"
+      },
+      "state": "preparing",
+      "target_digest": "78d09027ed0d155afd620d14996f56312fbef886637980715c7f761d878535a6"
+    }
+  }
 }
