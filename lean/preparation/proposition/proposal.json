@@ -1,0 +1,138 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let \\(G\\) be a finite connected multigraph with \\(n\\) vertices and \\(m\\) edge labels.",
+      "id": "graph-domain",
+      "lean_fragment": "  ∀ (V : Type u) (E : Type v) (I : Type w) (G : Graph V E)\n    [Fintype (Edges G)] [Fintype (Vertices G)] [Fintype I]\n    [DecidableEq (Edges G)] [DecidableEq I]\n    (C : I → Finset (Edges G)),\n    IsBinaryCycleBasis G C → G.toSimpleGraph.Connected →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Loops and parallel edges are allowed, and parallel edges have distinct labels. A cycle is a nonempty closed walk with no repeated vertex other than the initial and final vertex and with no repeated edge. A loop and a pair of parallel edges can therefore be cycles.",
+      "id": "simple-cycles",
+      "lean_fragment": "/-- The edge support of a simple cycle, including loops and digons. -/\ndef WuLiLuoLaiCycleOverlap.IsSimpleCycle {V : Type u} {E : Type v} (G : Graph V E)\n    (S : Finset (Edges G)) : Prop :=\n  ∃ (n : ℕ) (vertices : Fin (n + 1) ↪ Vertices G) (edges : Fin (n + 1) ↪ Edges G),\n    (∀ i, G.IsLink (edges i).val (vertices i).val (vertices (finRotate (n + 1) i)).val) ∧\n      S = univ.map edges",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The cycle space over \\(\\mathbb F_2\\) is spanned by the edge-indicator vectors of these cycles, and the basis consists of cycles whose vectors form a basis of that space.",
+      "id": "binary-cycle-basis",
+      "lean_fragment": "noncomputable def WuLiLuoLaiCycleOverlap.cycleIndicator {E : Type v}\n    (S : Finset E) : E → ZMod 2 := by\n  classical\n  exact fun e => if e ∈ S then 1 else 0\n\nnoncomputable def WuLiLuoLaiCycleOverlap.cycleSpace {V : Type u} {E : Type v}\n    (G : Graph V E) : Submodule (ZMod 2) (Edges G → ZMod 2) :=\n  Submodule.span (ZMod 2) (cycleIndicator '' {S | IsSimpleCycle G S})\n\nstructure WuLiLuoLaiCycleOverlap.IsBinaryCycleBasis {V : Type u} {E : Type v} {I : Type w}\n    (G : Graph V E) (C : I → Finset (Edges G)) : Prop where\n  simple : ∀ j, IsSimpleCycle G (C j)\n  independent : LinearIndependent (ZMod 2) (fun j => cycleIndicator (C j))\n  spans : Submodule.span (ZMod 2) (Set.range fun j => cycleIndicator (C j)) = cycleSpace G",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each edge fails independently with the same probability \\(q\\). Let \\(R_G(q)\\) be the probability that the surviving spanning subgraph is connected",
+      "id": "reliability-by-connected-deletions",
+      "lean_fragment": "/-- Deleting the chosen edge labels retains every vertex of the graph. -/\ndef WuLiLuoLaiCycleOverlap.deletable {V : Type u} {E : Type v} (G : Graph V E)\n    (S : Finset (Edges G)) : Prop :=\n  (G.deleteEdges (Subtype.val '' (S : Set (Edges G)))).toSimpleGraph.Connected\n\n/-- The all-terminal reliability polynomial in the common edge failure probability. -/\nnoncomputable def WuLiLuoLaiCycleOverlap.reliabilityR {V : Type u} {E : Type v}\n    (G : Graph V E) [Fintype (Edges G)] : Polynomial ℤ := by\n  classical\n  exact ∑ S ∈ (univ : Finset (Edges G)).powerset.filter (deletable G),\n    X ^ S.card * (1 - X) ^ (Fintype.card (Edges G) - S.card)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "write \\(R_G(q)=(1-q)^{n-1}H_G(q)\\) with \\(H_i=[q^i]H_G(q)\\).",
+      "id": "normalization",
+      "lean_fragment": "      ∃ H : Polynomial ℤ,\n        reliabilityR G = (1 - X) ^ (Fintype.card (Vertices G) - 1) * H ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Take any binary cycle basis \\((C_j)_{j\\in I}\\) and partition its index set into singletons and pairs of distinct indices.",
+      "id": "basis-partition",
+      "lean_fragment": "    ∀ (L : List (I ⊕ (I × I))),\n      (∀ j k, Sum.inr (j, k) ∈ L → j ≠ k) →\n      L.Pairwise (fun A B => Disjoint (blockIndices A) (blockIndices B)) →\n      allBlockIndices L = univ →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a singleton whose cycle has length \\(c\\), use the factor \\(1+(c-1)q\\).",
+      "id": "singleton-factor",
+      "lean_fragment": "noncomputable def WuLiLuoLaiCycleOverlap.singletonPolynomial (a : ℕ) : Polynomial ℕ :=\n  1 + monomial 1 (a - 1)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a pair whose cycles have lengths \\(a,b\\) and share \\(t\\) edge labels, use the factor\n\\[\n1+(a+b-t-2)q+\\left((a-1)(b-1)-\\binom{t}{2}\\right)q^2.\n\\]",
+      "id": "pair-factor",
+      "lean_fragment": "noncomputable def WuLiLuoLaiCycleOverlap.pairPolynomial (a b t : ℕ) : Polynomial ℕ :=\n  1 + monomial 1 (a + b - t - 2) + monomial 2 ((a - 1) * (b - 1) - t.choose 2)\n\nnoncomputable def WuLiLuoLaiCycleOverlap.cycleBlockPolynomial {E : Type v} {I : Type w}\n    [DecidableEq E] (C : I → Finset E) : I ⊕ (I × I) → Polynomial ℕ\n  | .inl j => singletonPolynomial (C j).card\n  | .inr (j, k) => pairPolynomial (C j).card (C k).card (C j ∩ C k).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let \\(P(q)\\) be the product of these factors and let \\(P_{\\mathrm{len}}(q)=\\prod_{j\\in I}(1+(|C_j|-1)q)\\). Does every such choice give\n\\[\nH_i\\le [q^i]P(q)\\le [q^i]P_{\\mathrm{len}}(q)\\qquad\\text{for every }i\\ge 0,",
+      "id": "coefficient-comparisons",
+      "lean_fragment": "      let P := (L.map (cycleBlockPolynomial C)).prod\n      let P_len := ∏ j, singletonPolynomial (C j).card\n      ∃ H : Polynomial ℤ,\n        reliabilityR G = (1 - X) ^ (Fintype.card (Vertices G) - 1) * H ∧\n        (∀ i, H.coeff i ≤ (P.coeff i : ℤ)) ∧\n        (∀ i, P.coeff i ≤ P_len.coeff i) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "with the exact degree-one improvement\n\\[\n[q]P_{\\mathrm{len}}(q)-[q]P(q)=\\sum_{\\{j,k\\}\\text{ a paired block}} |C_j\\cap C_k|?\n\\]",
+      "id": "degree-one-difference",
+      "lean_fragment": "        P.coeff 1 + (L.map (fun\n          | .inl _ => 0\n          | .inr (j, k) => (C j ∩ C k).card)).sum = P_len.coeff 1 ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In particular, the degree-one bound is strictly smaller whenever at least one paired block shares an edge label.",
+      "id": "strict-degree-one",
+      "lean_fragment": "        ((∃ j k, Sum.inr (j, k) ∈ L ∧ (C j ∩ C k).Nonempty) →\n          P.coeff 1 < P_len.coeff 1)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-d31dc84ae93a06e4961e576a484d7110775ca42b",
+  "reading": {
+    "en": {
+      "contribution": "The target asks whether the product of singleton and pair factors bounds every normalized reliability coefficient and is bounded coefficientwise by the length-only product. It also asks for the exact degree-one decrease, measured by the sum of the paired overlap sizes.",
+      "credit": "Colbourn posed the length-only question restated as Problem 1.1. Tingzeng Wu, Xueqing Li, Jianxuan Luo, and Hong-Jian Lai proved the binary-basis length bound in Theorem 1.2 and asked the broader overlap question in Section 4. TrureTuring contributors established the displayed pairwise refinement in graph_reliability_overlap.",
+      "motivation": "Theorem 1.2 gives the same coefficient bound for two binary cycle bases with identical cycle lengths. The first question in Section 4 asks how shared edges can sharpen that bound. The chosen pairs make part of this overlap information available to the coefficient estimate.",
+      "statement": "Let \\(G\\) be a finite connected multigraph with \\(n\\) vertices and \\(m\\) edge labels. Each edge fails independently with the same probability \\(q\\). Let \\(R_G(q)\\) be the probability that the surviving spanning subgraph is connected, and write \\(R_G(q)=(1-q)^{n-1}H_G(q)\\) with \\(H_i=[q^i]H_G(q)\\).\n\nTake any binary cycle basis \\((C_j)_{j\\in I}\\) and partition its index set into singletons and pairs of distinct indices. For a singleton whose cycle has length \\(c\\), use the factor \\(1+(c-1)q\\). For a pair whose cycles have lengths \\(a,b\\) and share \\(t\\) edge labels, use the factor\n\\[\n1+(a+b-t-2)q+\\left((a-1)(b-1)-\\binom{t}{2}\\right)q^2.\n\\]\nLet \\(P(q)\\) be the product of these factors and let \\(P_{\\mathrm{len}}(q)=\\prod_{j\\in I}(1+(|C_j|-1)q)\\). Does every such choice give\n\\[\nH_i\\le [q^i]P(q)\\le [q^i]P_{\\mathrm{len}}(q)\\qquad\\text{for every }i\\ge 0,\n\\]\nwith the exact degree-one improvement\n\\[\n[q]P_{\\mathrm{len}}(q)-[q]P(q)=\\sum_{\\{j,k\\}\\text{ a paired block}} |C_j\\cap C_k|?\n\\]\nIn particular, the degree-one bound is strictly smaller whenever at least one paired block shares an edge label.",
+      "title": "Cycle overlap in all-terminal reliability bounds (Wu–Li–Luo–Lai, §4)"
+    },
+    "zh": {
+      "contribution": "冻结命题询问单圈与配对圈因子的乘积是否逐项夹在归一化可靠性多项式与仅依赖圈长的乘积之间，并要求一次项上界的差恰为各配对的公共边数之和。",
+      "credit": "Colbourn 提出论文问题 1.1 重述的圈长上界问题。Tingzeng Wu、Xueqing Li、Jianxuan Luo 和 Hong-Jian Lai 在定理 1.2 证明二元圈基的圈长上界，并在第 4 节提出更宽的重叠改进问题。配对细化归于 TrureTuring 贡献者的 graph_reliability_overlap。",
+      "motivation": "定理 1.2 的系数上界只使用二元圈基中各圈的长度。论文第 4 节第一问询问如何利用圈的公共边改进上界。选取配对后，各对公共边的数量可以进入系数估计。",
+      "statement": "设 \\(G\\) 是有 \\(n\\) 个顶点、\\(m\\) 条带标签边的有限连通重图。各边以相同的概率 \\(q\\) 独立失效。设 \\(R_G(q)\\) 为保留原图全部顶点的幸存子图连通的概率，写作 \\(R_G(q)=(1-q)^{n-1}H_G(q)\\)，并记 \\(H_i=[q^i]H_G(q)\\)。\n\n取任意二元圈基 \\((C_j)_{j\\in I}\\)，把指标集划分为单元素块和由两个不同指标组成的块。长度为 \\(c\\) 的单圈对应因子 \\(1+(c-1)q\\)。长度分别为 \\(a,b\\) 且共有 \\(t\\) 个边标签的一对圈对应因子\n\\[\n1+(a+b-t-2)q+\\left((a-1)(b-1)-\\binom{t}{2}\\right)q^2.\n\\]\n记所有这些因子的乘积为 \\(P(q)\\)，令 \\(P_{\\mathrm{len}}(q)=\\prod_{j\\in I}(1+(|C_j|-1)q)\\)。对任意这样的选择，是否都有\n\\[\nH_i\\le [q^i]P(q)\\le [q^i]P_{\\mathrm{len}}(q)\\qquad\\text{对每个 }i\\ge 0,\n\\]\n且一次项上界的改进量恰为\n\\[\n[q]P_{\\mathrm{len}}(q)-[q]P(q)=\\sum_{\\{j,k\\}\\text{ 为配对块}} |C_j\\cap C_k|.\n\\]\n特别地，只要某个配对块的两个圈有公共边标签，一次项上界就严格降低。",
+      "title": "全端可靠性系数上界中的圈重叠（Wu–Li–Luo–Lai，第 4 节）"
+    }
+  },
+  "repository": "lean4human/L4H-20261209-140113-0653-WuLiLuoLaiCycleOverlapReliability",
+  "review_scope": {
+    "boundary_cases": "A tree gives an empty basis and empty products equal to one. A loop is a length-one cycle with factor one, and parallel labels permit digons. Disjoint supports in each pair yield the length-only factors. Coefficients are interpreted as zero outside the supporting degrees.",
+    "correspondence": {
+      "conclusion": "The target asserts the normalized factorization, both coefficientwise inequalities at every natural degree, the exact degree-one difference as an overlap sum, and strict improvement in degree one when some paired cycles share an edge.",
+      "correspondence": "Finite sets of labels represent cycle supports and deletion sets. Label cardinalities give cycle lengths and intersections. List products encode the block product and the indexed finite product encodes the length-only bound. Addition of the overlap sum expresses the degree-one difference over the natural numbers.",
+      "definitions": "Pages 1–4 define the finite connected multigraph, simple cycles including loops and digons, and the binary basis of edge indicators. Equations (1) and (3) supply the normalization and the failed-label expansion. The frozen statement specifies the singleton and pair factors.",
+      "hypotheses": "All quantification is over finite vertex and edge sets, a finite binary simple-cycle basis, and a list of distinct-index blocks that are pairwise disjoint on indices and cover the basis. The reliability polynomial uses a common independent edge failure probability.",
+      "reviewer": "site-review-JThb2eFfDzn2SxFInRK-F7ebE0jpwphhNXvvn00L5Ck",
+      "scope": "This registration concerns the explicit pairwise refinement of the first Section 4 question. The scope is the coefficient estimate for each admissible pairing. Pairing optimization, overlap among larger blocks, the cutset question, and unequal edge failure probabilities are separate questions.",
+      "source_statement": "The first question of Section 4 on printed page 16 asks how the number and distribution of shared edges in a binary cycle basis can improve the bounds on H_i. The frozen manuscript makes that question precise for arbitrary partitions into singletons and pairs."
+    },
+    "dependencies": "The frozen Lean file imports Mathlib and defines its graph and polynomial data in the target file. The paper gives the meaning of the normalization and baseline. The separate pinned TrureTuring theorem supplies the pairwise result in its own vocabulary.",
+    "domains": "The binary cycle space is over ZMod 2. The reliability and normalized reliability polynomials have integer coefficients. The comparison polynomials have natural coefficients which are cast to integers for the lower comparison. Probability evaluations use a common q in the closed unit interval.",
+    "nonvacuity": "Every finite connected multigraph admits a fundamental binary cycle basis. The all-singleton partition always exists. Three parallel edge labels between two vertices give a two-digon basis with one shared label, so the strictness hypothesis can hold.",
+    "preparer": "site-publication-d31dc84ae93a06e4961e576a484d7110775ca42b",
+    "reviewer": "site-review-JThb2eFfDzn2SxFInRK-F7ebE0jpwphhNXvvn00L5Ck",
+    "source_sha256": "e9ac6c8d06d15df9eda4fc3a8d982834f942331c0716888c4d340de0815cf92f",
+    "target_digest": "78d09027ed0d155afd620d14996f56312fbef886637980715c7f761d878535a6"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Tingzeng Wu",
+      "Xueqing Li",
+      "Jianxuan Luo",
+      "Hong-Jian Lai"
+    ],
+    "locator": "arXiv:2611.12302v1, §4, first question (printed p. 16), in its explicit singleton and pair partition formulation.",
+    "path": "README.md",
+    "prior_credit": "Wu, Li, Luo, and Lai prove the length-only bound in Theorem 1.2. The TrureTuring contributors establish the paired-overlap refinement and its exact degree-one improvement in graph_reliability_overlap.",
+    "revision": "d31dc84ae93a06e4961e576a484d7110775ca42b",
+    "sha256": "e9ac6c8d06d15df9eda4fc3a8d982834f942331c0716888c4d340de0815cf92f"
+  },
+  "source_digest": "e9ac6c8d06d15df9eda4fc3a8d982834f942331c0716888c4d340de0815cf92f",
+  "sources": {
+    "README.md": {
+      "sha256": "e9ac6c8d06d15df9eda4fc3a8d982834f942331c0716888c4d340de0815cf92f"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen Finset Polynomial\n\nuniverse u v w\n\nabbrev WuLiLuoLaiCycleOverlap.Edges {V : Type u} {E : Type v} (G : Graph V E) :=\n  ↥G.edgeSet\n\nabbrev WuLiLuoLaiCycleOverlap.Vertices {V : Type u} {E : Type v} (G : Graph V E) :=\n  ↥G.vertexSet\n\nopen WuLiLuoLaiCycleOverlap\n\n/-- The edge support of a simple cycle, including loops and digons. -/\ndef WuLiLuoLaiCycleOverlap.IsSimpleCycle {V : Type u} {E : Type v} (G : Graph V E)\n    (S : Finset (Edges G)) : Prop :=\n  ∃ (n : ℕ) (vertices : Fin (n + 1) ↪ Vertices G) (edges : Fin (n + 1) ↪ Edges G),\n    (∀ i, G.IsLink (edges i).val (vertices i).val (vertices (finRotate (n + 1) i)).val) ∧\n      S = univ.map edges\n\nnoncomputable def WuLiLuoLaiCycleOverlap.cycleIndicator {E : Type v}\n    (S : Finset E) : E → ZMod 2 := by\n  classical\n  exact fun e => if e ∈ S then 1 else 0\n\nnoncomputable def WuLiLuoLaiCycleOverlap.cycleSpace {V : Type u} {E : Type v}\n    (G : Graph V E) : Submodule (ZMod 2) (Edges G → ZMod 2) :=\n  Submodule.span (ZMod 2) (cycleIndicator '' {S | IsSimpleCycle G S})\n\nstructure WuLiLuoLaiCycleOverlap.IsBinaryCycleBasis {V : Type u} {E : Type v} {I : Type w}\n    (G : Graph V E) (C : I → Finset (Edges G)) : Prop where\n  simple : ∀ j, IsSimpleCycle G (C j)\n  independent : LinearIndependent (ZMod 2) (fun j => cycleIndicator (C j))\n  spans : Submodule.span (ZMod 2) (Set.range fun j => cycleIndicator (C j)) = cycleSpace G\n\n/-- Deleting the chosen edge labels retains every vertex of the graph. -/\ndef WuLiLuoLaiCycleOverlap.deletable {V : Type u} {E : Type v} (G : Graph V E)\n    (S : Finset (Edges G)) : Prop :=\n  (G.deleteEdges (Subtype.val '' (S : Set (Edges G)))).toSimpleGraph.Connected\n\n/-- The all-terminal reliability polynomial in the common edge failure probability. -/\nnoncomputable def WuLiLuoLaiCycleOverlap.reliabilityR {V : Type u} {E : Type v}\n    (G : Graph V E) [Fintype (Edges G)] : Polynomial ℤ := by\n  classical\n  exact ∑ S ∈ (univ : Finset (Edges G)).powerset.filter (deletable G),\n    X ^ S.card * (1 - X) ^ (Fintype.card (Edges G) - S.card)\n\nnoncomputable def WuLiLuoLaiCycleOverlap.singletonPolynomial (a : ℕ) : Polynomial ℕ :=\n  1 + monomial 1 (a - 1)\n\nnoncomputable def WuLiLuoLaiCycleOverlap.pairPolynomial (a b t : ℕ) : Polynomial ℕ :=\n  1 + monomial 1 (a + b - t - 2) + monomial 2 ((a - 1) * (b - 1) - t.choose 2)\n\nnoncomputable def WuLiLuoLaiCycleOverlap.cycleBlockPolynomial {E : Type v} {I : Type w}\n    [DecidableEq E] (C : I → Finset E) : I ⊕ (I × I) → Polynomial ℕ\n  | .inl j => singletonPolynomial (C j).card\n  | .inr (j, k) => pairPolynomial (C j).card (C k).card (C j ∩ C k).card\n\ndef WuLiLuoLaiCycleOverlap.blockIndices {I : Type w} [DecidableEq I] :\n    I ⊕ (I × I) → Finset I\n  | .inl j => {j}\n  | .inr (j, k) => {j, k}\n\ndef WuLiLuoLaiCycleOverlap.allBlockIndices {I : Type w} [DecidableEq I] :\n    List (I ⊕ (I × I)) → Finset I\n  | [] => ∅\n  | B :: L => blockIndices B ∪ allBlockIndices L\n\n/-- A pairwise refinement of the first question in §4 of Wu–Li–Luo–Lai. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (V : Type u) (E : Type v) (I : Type w) (G : Graph V E)\n    [Fintype (Edges G)] [Fintype (Vertices G)] [Fintype I]\n    [DecidableEq (Edges G)] [DecidableEq I]\n    (C : I → Finset (Edges G)),\n    IsBinaryCycleBasis G C → G.toSimpleGraph.Connected →\n    ∀ (L : List (I ⊕ (I × I))),\n      (∀ j k, Sum.inr (j, k) ∈ L → j ≠ k) →\n      L.Pairwise (fun A B => Disjoint (blockIndices A) (blockIndices B)) →\n      allBlockIndices L = univ →\n      let P := (L.map (cycleBlockPolynomial C)).prod\n      let P_len := ∏ j, singletonPolynomial (C j).card\n      ∃ H : Polynomial ℤ,\n        reliabilityR G = (1 - X) ^ (Fintype.card (Vertices G) - 1) * H ∧\n        (∀ i, H.coeff i ≤ (P.coeff i : ℤ)) ∧\n        (∀ i, P.coeff i ≤ P_len.coeff i) ∧\n        P.coeff 1 + (L.map (fun\n          | .inl _ => 0\n          | .inr (j, k) => (C j ∩ C k).card)).sum = P_len.coeff 1 ∧\n        ((∃ j k, Sum.inr (j, k) ∈ L ∧ (C j ∩ C k).Nonempty) →\n          P.coeff 1 < P_len.coeff 1)\n",
+    "state": "preparing",
+    "target_digest": "78d09027ed0d155afd620d14996f56312fbef886637980715c7f761d878535a6"
+  },
+  "target_id": "proposition"
+}
