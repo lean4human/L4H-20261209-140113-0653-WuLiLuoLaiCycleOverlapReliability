@@ -24,6 +24,30 @@
           "value": "该上界利用每对圈的公共边改进由圈长得到的系数上界。所选配对的边重叠量之和给出一次项上界的精确改进量。"
         }
       },
+      "review": {
+        "boundary_cases": "A tree gives an empty basis and empty products equal to one. A loop is a length-one cycle with factor one, and parallel labels permit digons. Disjoint supports in each pair yield the length-only factors. Coefficients are interpreted as zero outside the supporting degrees.",
+        "correspondence": {
+          "conclusion": "The target asserts the normalized factorization, both coefficientwise inequalities at every natural degree, the exact degree-one difference as an overlap sum, and strict improvement in degree one when some paired cycles share an edge.",
+          "correspondence": "Finite sets of labels represent cycle supports and deletion sets. Label cardinalities give cycle lengths and intersections. List products encode the block product and the indexed finite product encodes the length-only bound. Addition of the overlap sum expresses the degree-one difference over the natural numbers.",
+          "definitions": "Pages 1–4 define the finite connected multigraph, simple cycles including loops and digons, and the binary basis of edge indicators. Equations (1) and (3) supply the normalization and the failed-label expansion. The frozen statement specifies the singleton and pair factors.",
+          "hypotheses": "All quantification is over finite vertex and edge sets, a finite binary simple-cycle basis, and a list of distinct-index blocks that are pairwise disjoint on indices and cover the basis. The reliability polynomial uses a common independent edge failure probability.",
+          "reviewer": "site-review-JThb2eFfDzn2SxFInRK-F7ebE0jpwphhNXvvn00L5Ck",
+          "scope": "This registration concerns the explicit pairwise refinement of the first Section 4 question. The scope is the coefficient estimate for each admissible pairing. Pairing optimization, overlap among larger blocks, the cutset question, and unequal edge failure probabilities are separate questions.",
+          "source_statement": "The first question of Section 4 on printed page 16 asks how the number and distribution of shared edges in a binary cycle basis can improve the bounds on H_i. The frozen manuscript makes that question precise for arbitrary partitions into singletons and pairs."
+        },
+        "dependencies": "The frozen Lean file imports Mathlib and defines its graph and polynomial data in the target file. The paper gives the meaning of the normalization and baseline. The separate pinned TrureTuring theorem supplies the pairwise result in its own vocabulary.",
+        "domains": "The binary cycle space is over ZMod 2. The reliability and normalized reliability polynomials have integer coefficients. The comparison polynomials have natural coefficients which are cast to integers for the lower comparison. Probability evaluations use a common q in the closed unit interval.",
+        "evidence": {
+          "audit_sha256": "8a23ffb234d319e16a59dea90770a36081f0e8a1fa2dca328c032105430a761d",
+          "owner_pull_request": 1,
+          "proposal_sha256": "f992d5de9cc6d63c3d1b79fb1cced22c9b2f25d9eec959ddc8aaea424f156174"
+        },
+        "nonvacuity": "Every finite connected multigraph admits a fundamental binary cycle basis. The all-singleton partition always exists. Three parallel edge labels between two vertices give a two-digon basis with one shared label, so the strictness hypothesis can hold.",
+        "preparer": "site-publication-d31dc84ae93a06e4961e576a484d7110775ca42b",
+        "reviewer": "site-review-JThb2eFfDzn2SxFInRK-F7ebE0jpwphhNXvvn00L5Ck",
+        "source_sha256": "e9ac6c8d06d15df9eda4fc3a8d982834f942331c0716888c4d340de0815cf92f",
+        "target_digest": "78d09027ed0d155afd620d14996f56312fbef886637980715c7f761d878535a6"
+      },
       "source": {
         "authors": [
           "Tingzeng Wu",
@@ -37,7 +61,7 @@
         "revision": "d31dc84ae93a06e4961e576a484d7110775ca42b",
         "sha256": "e9ac6c8d06d15df9eda4fc3a8d982834f942331c0716888c4d340de0815cf92f"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "78d09027ed0d155afd620d14996f56312fbef886637980715c7f761d878535a6"
     }
   }
